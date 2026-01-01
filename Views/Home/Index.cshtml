@@ -1,0 +1,21 @@
+@{
+    ViewData["Title"] = "Home";
+}
+
+<div class="text-center">
+    <h1 class="display-4">Welcome to MVC Admin Template</h1>
+    <p class="lead">A simple .NET Core 8 MVC application with Identity and role-based permissions.</p>
+    @if (User.Identity?.IsAuthenticated != true)
+    {
+        <a href="@Url.Action("Login", "Account")" class="btn btn-primary btn-lg mt-3">
+            <i class="bi bi-box-arrow-in-right"></i> Login
+        </a>
+    }
+    else
+    {
+        <a href="@Url.Action("Dashboard", "Home")" class="btn btn-primary btn-lg mt-3">
+            <i class="bi bi-speedometer2"></i> Go to Dashboard
+        </a>
+    }
+</div>
+

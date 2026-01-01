@@ -1,0 +1,147 @@
+@model EditMenuViewModel
+@{
+    ViewData["Title"] = "Edit Menu";
+}
+
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2"><i class="bi bi-pencil"></i> Edit Menu & Permissions</h1>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-body">
+                <form asp-action="Edit" method="post">
+                    <input type="hidden" asp-for="Id" />
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="Name" class="form-label"></label>
+                        <input asp-for="Name" class="form-control" />
+                        <span asp-validation-for="Name" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Description" class="form-label"></label>
+                        <textarea asp-for="Description" class="form-control" rows="2"></textarea>
+                        <span asp-validation-for="Description" class="text-danger"></span>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label asp-for="Controller" class="form-label"></label>
+                                <input asp-for="Controller" class="form-control" />
+                                <span asp-validation-for="Controller" class="text-danger"></span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label asp-for="Action" class="form-label"></label>
+                                <input asp-for="Action" class="form-control" />
+                                <span asp-validation-for="Action" class="text-danger"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Icon" class="form-label"></label>
+                        <input asp-for="Icon" class="form-control" />
+                        <span asp-validation-for="Icon" class="text-danger"></span>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label asp-for="ParentMenuId" class="form-label"></label>
+                                <select asp-for="ParentMenuId" class="form-select">
+                                    <option value="">-- No Parent (Top Level) --</option>
+                                    @foreach (var menu in Model.AvailableMenus)
+                                    {
+                                        <option value="@menu.Id">@menu.Name</option>
+                                    }
+                                </select>
+                                <span asp-validation-for="ParentMenuId" class="text-danger"></span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label asp-for="DisplayOrder" class="form-label"></label>
+                                <input asp-for="DisplayOrder" type="number" class="form-control" />
+                                <span asp-validation-for="DisplayOrder" class="text-danger"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3 form-check">
+                        <input asp-for="IsActive" class="form-check-input" />
+                        <label asp-for="IsActive" class="form-check-label"></label>
+                    </div>
+
+                    <hr />
+
+                    <h5 class="mb-3">Role Permissions</h5>
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Role</th>
+                                    <th>View</th>
+                                    <th>Create</th>
+                                    <th>Edit</th>
+                                    <th>Delete</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @for (int i = 0; i < Model.Permissions.Count; i++)
+                                {
+                                    <tr>
+                                        <td>
+                                            <strong>@Model.Permissions[i].RoleName</strong>
+                                            <input type="hidden" asp-for="Permissions[i].RoleId" />
+                                            <input type="hidden" asp-for="Permissions[i].RoleName" />
+                                            @if (Model.Permissions[i].Id.HasValue)
+                                            {
+                                                <input type="hidden" asp-for="Permissions[i].Id" />
+                                            }
+                                        </td>
+                                        <td>
+                                            <div class="form-check">
+                                                <input asp-for="Permissions[i].CanView" class="form-check-input" type="checkbox" />
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <div class="form-check">
+                                                <input asp-for="Permissions[i].CanCreate" class="form-check-input" type="checkbox" />
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <div class="form-check">
+                                                <input asp-for="Permissions[i].CanEdit" class="form-check-input" type="checkbox" />
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <div class="form-check">
+                                                <input asp-for="Permissions[i].CanDelete" class="form-check-input" type="checkbox" />
+                                            </div>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-3">
+                        <a href="@Url.Action("Index", "MenuManagement")" class="btn btn-secondary">Cancel</a>
+                        <button type="submit" class="btn btn-primary">Update Menu & Permissions</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}
+

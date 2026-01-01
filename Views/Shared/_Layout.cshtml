@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - MVC Admin Template</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+</head>
+<body>
+    <div class="wrapper">
+        <!-- Top Bar -->
+        <nav class="navbar navbar-expand-lg navbar-dark bg-primary topbar">
+            <div class="container-fluid">
+                <a class="navbar-brand" href="@Url.Action("Dashboard", "Home")">
+                    <i class="bi bi-shield-check"></i> Admin Template
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#topbarNav">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="topbarNav">
+                    <ul class="navbar-nav ms-auto">
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown">
+                                    <i class="bi bi-person-circle"></i> @User.Identity.Name
+                                </a>
+                                <ul class="dropdown-menu dropdown-menu-end">
+                                    <li><a class="dropdown-item" href="#"><i class="bi bi-person"></i> Profile</a></li>
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li>
+                                        <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
+                                            <button type="submit" class="dropdown-item"><i class="bi bi-box-arrow-right"></i> Logout</button>
+                                        </form>
+                                    </li>
+                                </ul>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link" href="@Url.Action("Login", "Account")">
+                                    <i class="bi bi-box-arrow-in-right"></i> Login
+                                </a>
+                            </li>
+                        }
+                    </ul>
+                </div>
+            </div>
+        </nav>
+
+        <div class="container-fluid">
+            <div class="row">
+                <!-- Sidebar -->
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <nav class="col-md-3 col-lg-2 d-md-block bg-light sidebar">
+                        <div class="position-sticky pt-3">
+                            <ul class="nav flex-column">
+                                @{
+                                    var accessibleMenus = await PermissionService.GetAccessibleMenusAsync();
+                                }
+                                
+                                @foreach (var menu in accessibleMenus)
+                                {
+                                    var hasSubMenus = menu.SubMenus.Any(sm => sm.IsActive);
+                                    var isActive = false;
+                                    
+                                    // Check if any submenu is active
+                                    if (hasSubMenus)
+                                    {
+                                        isActive = menu.SubMenus.Any(sm => 
+                                            ViewContext.RouteData.Values["controller"]?.ToString() == sm.Controller && 
+                                            ViewContext.RouteData.Values["action"]?.ToString() == sm.Action);
+                                    }
+                                    else
+                                    {
+                                        isActive = ViewContext.RouteData.Values["controller"]?.ToString() == menu.Controller && 
+                                                  ViewContext.RouteData.Values["action"]?.ToString() == menu.Action;
+                                    }
+                                    
+                                    @if (hasSubMenus)
+                                    {
+                                        <li class="nav-item">
+                                            <a class="nav-link @(isActive ? "active" : "")" 
+                                               data-bs-toggle="collapse" 
+                                               href="#menu_@menu.Id" 
+                                               role="button" 
+                                               aria-expanded="@(isActive ? "true" : "false")">
+                                                @if (!string.IsNullOrEmpty(menu.Icon))
+                                                {
+                                                    <i class="@menu.Icon"></i>
+                                                }
+                                                @menu.Name
+                                                <i class="bi bi-chevron-down float-end" style="font-size: 0.75rem;"></i>
+                                            </a>
+                                            <div class="collapse @(isActive ? "show" : "")" id="menu_@menu.Id">
+                                                <ul class="nav flex-column ms-3">
+                                                    @foreach (var subMenu in menu.SubMenus.Where(sm => sm.IsActive).OrderBy(sm => sm.DisplayOrder))
+                                                    {
+                                                        var subMenuAccessible = await PermissionService.CanViewMenuAsync(subMenu.Controller ?? "", subMenu.Action);
+                                                        @if (subMenuAccessible)
+                                                        {
+                                                            var subIsActive = ViewContext.RouteData.Values["controller"]?.ToString() == subMenu.Controller && 
+                                                                             ViewContext.RouteData.Values["action"]?.ToString() == subMenu.Action;
+                                                            <li class="nav-item">
+                                                                <a class="nav-link @(subIsActive ? "active" : "")" 
+                                                                   href="@Url.Action(subMenu.Action ?? "Index", subMenu.Controller ?? "")">
+                                                                    @if (!string.IsNullOrEmpty(subMenu.Icon))
+                                                                    {
+                                                                        <i class="@subMenu.Icon"></i>
+                                                                    }
+                                                                    @subMenu.Name
+                                                                </a>
+                                                            </li>
+                                                        }
+                                                    }
+                                                </ul>
+                                            </div>
+                                        </li>
+                                    }
+                                    else
+                                    {
+                                        <li class="nav-item">
+                                            <a class="nav-link @(isActive ? "active" : "")" 
+                                               href="@Url.Action(menu.Action ?? "Index", menu.Controller ?? "")">
+                                                @if (!string.IsNullOrEmpty(menu.Icon))
+                                                {
+                                                    <i class="@menu.Icon"></i>
+                                                }
+                                                @menu.Name
+                                            </a>
+                                        </li>
+                                    }
+                                }
+                            </ul>
+                        </div>
+                    </nav>
+                }
+
+                <!-- Main Content -->
+                <main class="@(User.Identity?.IsAuthenticated == true ? "col-md-9 ms-sm-auto col-lg-10" : "col-12") px-md-4">
+                    @RenderBody()
+                </main>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="footer mt-auto py-3 bg-light">
+            <div class="container-fluid">
+                <div class="row">
+                    <div class="col-md-6">
+                        <span class="text-muted">&copy; @DateTime.Now.Year MVC Admin Template. All rights reserved.</span>
+                    </div>
+                    <div class="col-md-6 text-end">
+                        <span class="text-muted">Version 1.0.0</span>
+                    </div>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
+

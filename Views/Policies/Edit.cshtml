@@ -1,0 +1,75 @@
+@model EditPolicyViewModel
+@{
+    ViewData["Title"] = "Edit Policy";
+}
+
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2"><i class="bi bi-pencil"></i> Edit Policy</h1>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-body">
+                <form asp-action="Edit" method="post">
+                    <input type="hidden" asp-for="Id" />
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="Name" class="form-label"></label>
+                        <input asp-for="Name" class="form-control" />
+                        <span asp-validation-for="Name" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="PolicyKey" class="form-label"></label>
+                        <input asp-for="PolicyKey" class="form-control" readonly />
+                        <small class="form-text text-muted">Policy Key cannot be changed after creation</small>
+                        <span asp-validation-for="PolicyKey" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Description" class="form-label"></label>
+                        <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+                        <span asp-validation-for="Description" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Assign to Roles</label>
+                        <div class="border rounded p-3" style="max-height: 300px; overflow-y: auto;">
+                            @for (int i = 0; i < Model.AvailableRoles.Count; i++)
+                            {
+                                <div class="form-check mb-2">
+                                    <input type="checkbox" 
+                                           class="form-check-input" 
+                                           id="role_@i"
+                                           name="SelectedRoleIds" 
+                                           value="@Model.AvailableRoles[i].Id"
+                                           @(Model.AvailableRoles[i].IsSelected ? "checked" : "") />
+                                    <label class="form-check-label" for="role_@i">
+                                        @Model.AvailableRoles[i].Name
+                                    </label>
+                                </div>
+                            }
+                        </div>
+                    </div>
+
+                    <div class="mb-3 form-check">
+                        <input asp-for="IsActive" class="form-check-input" />
+                        <label asp-for="IsActive" class="form-check-label"></label>
+                    </div>
+
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="@Url.Action("Index", "Policies")" class="btn btn-secondary">Cancel</a>
+                        <button type="submit" class="btn btn-primary">Update Policy</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}
+

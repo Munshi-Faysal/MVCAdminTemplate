@@ -1,0 +1,95 @@
+@model List<PolicyViewModel>
+@{
+    ViewData["Title"] = "User Role Policies";
+}
+
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2"><i class="bi bi-shield-check"></i> User Role Policies</h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <a href="@Url.Action("Create", "Policies")" class="btn btn-primary">
+            <i class="bi bi-plus-circle"></i> Create New Policy
+        </a>
+    </div>
+</div>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<div class="card">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-striped table-hover">
+                <thead>
+                    <tr>
+                        <th>Policy Name</th>
+                        <th>Policy Key</th>
+                        <th>Description</th>
+                        <th>Assigned Roles</th>
+                        <th>Status</th>
+                        <th>Created</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var policy in Model)
+                    {
+                        <tr>
+                            <td><strong>@policy.Name</strong></td>
+                            <td><code>@policy.PolicyKey</code></td>
+                            <td>@(policy.Description ?? "-")</td>
+                            <td>
+                                @if (policy.AssignedRoles.Any())
+                                {
+                                    @foreach (var role in policy.AssignedRoles)
+                                    {
+                                        <span class="badge bg-primary me-1">@role</span>
+                                    }
+                                }
+                                else
+                                {
+                                    <span class="text-muted">No roles assigned</span>
+                                }
+                            </td>
+                            <td>
+                                @if (policy.IsActive)
+                                {
+                                    <span class="badge bg-success">Active</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary">Inactive</span>
+                                }
+                            </td>
+                            <td>@policy.CreatedAt.ToString("MM/dd/yyyy")</td>
+                            <td>
+                                <div class="btn-group btn-group-sm" role="group">
+                                    <a href="@Url.Action("Edit", "Policies", new { id = policy.Id })" class="btn btn-outline-primary">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    <form asp-action="ToggleActive" method="post" class="d-inline">
+                                        <input type="hidden" name="id" value="@policy.Id" />
+                                        <button type="submit" class="btn btn-outline-warning">
+                                            <i class="bi bi-toggle-@(policy.IsActive ? "on" : "off")"></i>
+                                        </button>
+                                    </form>
+                                    <form asp-action="Delete" method="post" class="d-inline" data-confirm="Are you sure you want to delete this policy?">
+                                        <input type="hidden" name="id" value="@policy.Id" />
+                                        <button type="submit" class="btn btn-outline-danger">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+

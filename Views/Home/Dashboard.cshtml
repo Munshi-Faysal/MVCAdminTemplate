@@ -1,0 +1,44 @@
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2"><i class="bi bi-speedometer2"></i> Dashboard</h1>
+</div>
+
+<div class="row">
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title"><i class="bi bi-people text-primary"></i> Users</h5>
+                <p class="card-text">Manage system users and their permissions.</p>
+                @if (User.IsInRole("Admin") || User.IsInRole("UserManager"))
+                {
+                    <a href="@Url.Action("Index", "Users")" class="btn btn-primary">Manage Users</a>
+                }
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title"><i class="bi bi-shield-lock text-success"></i> Roles</h5>
+                <p class="card-text">Configure roles and permissions.</p>
+                @if (User.IsInRole("Admin"))
+                {
+                    <a href="@Url.Action("Index", "Roles")" class="btn btn-success">Manage Roles</a>
+                }
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title"><i class="bi bi-gear text-info"></i> Settings</h5>
+                <p class="card-text">Application settings and configuration.</p>
+                <a href="#" class="btn btn-info">Settings</a>
+            </div>
+        </div>
+    </div>
+</div>
+
